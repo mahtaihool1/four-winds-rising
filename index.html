@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four Winds Rising</title>
+<meta name="claude:search" content="A side-scrolling pixel action game played in the browser. You run, jump, parry and switch between water, earth, fire and air to clear a ruined village and beat its boss, the Hollow Warden. Dusk-colored pixel art at 320 by 180, with keyboard and touch controls. A 2D beat 'em up platformer about elemental bending.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#1f1730;color:#fbeee0;font:16px/1.4 "Pixelify Sans",ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{flex:1;min-height:0;display:grid;place-items:center;background:linear-gradient(#33244f,#5b3568 45%,#3f2a52)}
+canvas{display:block;image-rendering:pixelated;outline:none;touch-action:manipulation;box-shadow:0 0 0 4px #1f1730,0 0 0 6px #a9465a}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px 16px;background:#1f1730}
+#keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;flex:1 1 380px;color:#d9c6d6;font-size:15px}
+kbd{font:inherit;color:#1f1730;background:#f3e6d6;border-bottom:3px solid #b79aa6;border-radius:3px;padding:0 6px;margin-right:4px}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:#fbeee0;background:#46325c;border:0;border-bottom:3px solid #150e22;border-radius:4px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.menu button{touch-action:manipulation}
+button:hover{background:#573f71}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ffd98f;outline-offset:2px}
+#say{display:none;margin:0;padding:8px 16px;min-height:58px;background:#2d2040;text-align:center}
+.small #say{display:grid;place-items:center}
+#pad{display:none}
+.touch #keys{display:none}
+.touch #pad{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end;padding:10px 12px;background:#2d2040}
+#pad .move{display:grid;grid-template-columns:repeat(2,62px);gap:8px}
+#pad .do{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;justify-self:end;width:100%;max-width:360px}
+#pad button{height:56px;padding:0 2px;font-size:15px}
+#pad .move button{height:84px;font-size:26px}
+#pad button.on{transform:translateY(2px);border-bottom-width:1px;filter:brightness(1.25)}
+#pad .w{background:#115a8a}#pad .e{background:#43632c}#pad .f{background:#981e14}#pad .a{background:#5e6673}
+#pad .main{background:#a9465a}
+@media (max-width:430px){#pad .move{grid-template-columns:repeat(2,52px)}#pad .do{gap:6px}#pad button{font-size:14px}}
+@media (orientation:landscape) and (max-height:520px){
+  .touch #stage{margin:0 196px 0 124px;background:none}.touch{background:#33244f}
+  .touch #say{margin:0 196px 0 124px;min-height:0;padding:4px 8px;font-size:15px}
+  .touch #pad{position:fixed;inset:0;background:none;display:block;padding:0;pointer-events:none}
+  .touch #pad button{pointer-events:auto;height:auto;min-height:44px}
+  .touch #pad .move{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:12px;grid-template-columns:repeat(2,52px)}
+  .touch #pad .move button{height:96px}
+  .touch #pad .do{position:absolute;right:max(8px,env(safe-area-inset-right));top:8px;bottom:12px;width:180px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr)}
+  .touch #pad .do button{height:100%!important}
+  .touch footer{position:fixed;left:max(8px,env(safe-area-inset-left));top:8px;width:112px;padding:0;background:none}
+  .touch .menu{display:grid;width:100%}.touch .menu button{font-size:14px;padding:0 4px}.touch #new{display:none}
+}
+</style>
+</head>
+<body>
+<main id="stage"><canvas id="game" width="320" height="180" tabindex="0" role="img" aria-label="Four Winds Rising, a side-scrolling pixel action game"></canvas></main>
+<p id="say" aria-live="polite"></p>
+<div id="pad" aria-label="Touch controls">
+  <div class="move"><button data-a="left" aria-label="Left">&#8592;</button><button data-a="right" aria-label="Right">&#8594;</button></div>
+  <div class="do">
+    <button data-a="e1" class="w">Water</button><button data-a="e2" class="e">Earth</button><button data-a="e3" class="f">Fire</button><button data-a="e4" class="a">Air</button>
+    <button data-a="guard">Guard</button><button data-a="sig">Special</button><button data-a="atk" class="main">Strike</button><button data-a="jump" class="main">Jump</button>
+    <button data-a="surge" style="grid-column:1/-1;height:44px">Spirit Surge</button>
+  </div>
+</div>
+<footer>
+  <p id="keys"><span><kbd>A D</kbd>Move</span><span><kbd>Space</kbd>Jump</span><span><kbd>J</kbd>Attack</span><span><kbd>K</kbd>Guard</span><span><kbd>L</kbd>Special</span><span><kbd>1 2 3 4</kbd>Element</span><span><kbd>I</kbd>Spirit Surge</span></p>
+  <div class="menu"><button id="pau">Pause</button><button id="snd">Sound on</button><button id="new">Start over</button><button id="full">Full screen</button></div>
+</footer>
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
